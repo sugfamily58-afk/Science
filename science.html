@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT Science Grade 5 - Cambridge</title>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#f1f5f9;color:#1e293b}
+  header{background:#2563eb;color:#fff;padding:15px;text-align:center;position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:20px} header p{margin:5px 0 0;font-size:13px}
+  .container{max-width:800px;margin:15px auto;padding:0 12px 100px}
+  .card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:15px}
+  input[type=text]{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:6px}
+  label{font-weight:bold;font-size:14px}
+  .timer{font-size:22px;font-weight:bold;color:#dc2626;text-align:center}
+  .qnum{display:flex;flex-wrap:wrap;gap:6px}
+  .qbtn{width:38px;height:38px;border-radius:50%;border:1px solid #2563eb;background:#fff;color:#2563eb;cursor:pointer;font-weight:bold}
+  .qbtn.done{background:#22c55e;color:#fff;border-color:#22c55e}
+  .qbtn.active{background:#2563eb;color:#fff}
+  .question{display:none} .question.active{display:block}
+  .opt{display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
+  .opt:hover{border-color:#2563eb}
+  .opt input{margin-right:8px;transform:scale(1.2)}
+  .opt.selected{background:#dbeafe;border-color:#2563eb}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:15px}
+  button{padding:12px 18px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}
+  .prev{background:#e2e8f0} .next{background:#2563eb;color:#fff}
+  #submitBtn{background:#dc2626;color:#fff;width:100%;margin-top:15px;font-size:17px}
+  #result{display:none;text-align:center}
+  #score{font-size:48px;font-weight:bold;color:#2563eb}
+  .correct{background:#dcfce7!important;border-color:#22c55e!important}
+  .wrong{background:#fee2e2!important;border-color:#dc2626!important}
+  .key{font-size:13px;color:#475569;text-align:left;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>CBT - SCIENCE GRADE 5 CAMBRIDGE</h1>
+  <p>Plants • Animals • Heat | 40 Questions | 60 Minutes</p>
+  <div class="timer" id="timer">60:00</div>
+</header>
+
+<div class="container">
+  <div class="card" id="loginCard">
+    <label>Student Name</label>
+    <input type="text" id="nama" placeholder="Type your name...">
+    <br><br>
+    <label>Class</label>
+    <input type="text" id="kelas" placeholder="Example: 5A">
+    <br><br>
+    <button class="next" style="width:100%" onclick="startTest()">START TEST ▶️</button>
+  </div>
+
+  <div id="testArea" style="display:none">
+    <div class="card">
+      <b id="studentInfo"></b>
+      <hr>
+      <div class="qnum" id="qNav"></div>
+    </div>
+    <div class="card" id="questionBox"></div>
+    <div class="nav">
+      <button class="prev" onclick="move(-1)">◀️ Prev</button>
+      <button class="next" onclick="move(1)">Next ▶️</button>
+    </div>
+    <button id="submitBtn" onclick="submitTest()">SUBMIT TEST</button>
+  </div>
+
+  <div class="card" id="result">
+    <h2>✅ Test Finished!</h2>
+    <div id="score"></div>
+    <p id="resultName"></p>
+    <p id="grade"></p>
+    <hr>
+    <div class="key" id="review"></div>
+    <br>
+    <button class="next" onclick="location.reload()">Try Again</button>
+  </div>
+</div>
+
+<script>
+const questions=[
+{q:"Why do plants reproduce?",o:["To make leaves bigger","To make new plants so the species continues","To make flowers smell nice","To get more sunlight"],a:1},
+{q:"What is the first stage in the life cycle of a flowering plant?",o:["Adult plant","Flower","Seed","Fruit"],a:2},
+{q:"What is the correct order of a flowering plant's life cycle?",o:["Seed - Seedling - Adult plant - Flower - Fruit","Seedling - Seed - Flower - Adult plant - Fruit","Flower - Seed - Seedling - Adult plant","Seed - Adult plant - Seedling - Flower"],a:0},
+{q:"What does a seed need to germinate?",o:["Water, air, and warmth","Soil only","Sunlight only","Fertilizer only"],a:0},
+{q:"The young plant that grows from a seed is called...",o:["Flower","Fruit","Seedling","Pollen"],a:2},
+{q:"What is pollination?",o:["When seeds move to a new place","When pollen moves from anther to stigma","When a plant makes fruit","When leaves fall down"],a:1},
+{q:"After pollination and fertilisation, the flower becomes a...",o:["Leaf","Root","Fruit with seeds inside","Stem"],a:2},
+{q:"What is seed dispersal?",o:["When seeds are planted by farmers","When seeds move away from the parent plant to a new place","When seeds stay inside the fruit forever","When seeds become flowers"],a:1},
+{q:"Which seed is dispersed by wind?",o:["Coconut","Dandelion","Mango","Pea"],a:1},
+{q:"A coconut is dispersed by...",o:["Wind","Water","Animals","Explosion"],a:1},
+{q:"Which seed is dispersed by explosion?",o:["Coconut","Dandelion","Pea pod","Mango"],a:2},
+{q:"Why is seed dispersal important?",o:["So seeds don't compete for light, water, and space","So plants look beautiful","So seeds can sleep","So animals can eat them"],a:0},
+{q:"Animals help disperse seeds by...",o:["Eating fruits and dropping seeds in another place","Watering the plants","Cutting the leaves","Making the plant taller"],a:0},
+{q:"Which animal reproduces by laying eggs?",o:["Dog","Cat","Chicken","Cow"],a:2},
+{q:"Which animal gives birth to live young?",o:["Frog","Butterfly","Snake","Rabbit"],a:3},
+{q:"The life cycle of a butterfly starts from...",o:["Caterpillar","Pupa","Egg","Adult"],a:2},
+{q:"What is the correct order of a frog's life cycle?",o:["Egg - Tadpole - Froglet - Adult frog","Egg - Froglet - Tadpole - Adult frog","Tadpole - Egg - Adult frog - Froglet","Egg - Adult frog - Tadpole - Froglet"],a:0},
+{q:"A caterpillar changes into a chrysalis. This stage is called...",o:["Egg","Larva","Pupa","Adult"],a:2},
+{q:"Why do young animals look like their parents?",o:["Because they eat the same food","Because they inherit characteristics from their parents","Because they live in the same place","Because they copy their parents"],a:1},
+{q:"Which characteristic is inherited from parents?",o:["Favourite food","Hair colour","Broken leg","Haircut"],a:1},
+{q:"A tadpole breathes with...",o:["Lungs","Skin","Gills","Nose"],a:2},
+{q:"Which animal goes through metamorphosis?",o:["Dog","Human","Frog","Cat"],a:2},
+{q:"Mammals are animals that...",o:["Lay eggs and have feathers","Give birth to live young and feed babies with milk","Live only in water","Have 6 legs"],a:1},
+{q:"Which of these is NOT a mammal?",o:["Whale","Bat","Penguin","Horse"],a:2},
+{q:"Which animal's baby does NOT look like its parent at birth?",o:["Cat - kitten","Cow - calf","Butterfly - caterpillar","Dog - puppy"],a:2},
+{q:"Offspring get their characteristics from...",o:["Mother only","Father only","Mother and father","Their friends"],a:2},
+{q:"The main purpose of reproduction is to...",o:["Make animals grow bigger","Produce new offspring so the species continues","Make animals eat more","Make animals sleep"],a:1},
+{q:"What is heat?",o:["A kind of light","Energy that moves from a hot object to a cold object","The colour of fire","Cold air"],a:1},
+{q:"What tool do we use to measure temperature?",o:["Ruler","Thermometer","Scale","Stopwatch"],a:1},
+{q:"The unit for temperature is...",o:["Kilogram","Metre","Degree Celsius (°C)","Litre"],a:2},
+{q:"When you hold an ice cube, heat moves from...",o:["Ice cube to your hand","Your hand to the ice cube","Air to your hand","Ice cube to the air"],a:1},
+{q:"Heat travels from the Sun to Earth by...",o:["Conduction","Convection","Radiation","Evaporation"],a:2},
+{q:"When a metal spoon is put in hot soup, the handle becomes hot. This is...",o:["Conduction","Convection","Radiation","Melting"],a:0},
+{q:"Hot water rises and cold water sinks in a pot. This shows...",o:["Conduction","Convection","Radiation","Condensation"],a:1},
+{q:"What happens when water loses heat and becomes very cold?",o:["It evaporates","It boils","It freezes into ice","It disappears"],a:2},
+{q:"Which material is a good conductor of heat?",o:["Wood","Plastic","Metal","Cloth"],a:2},
+{q:"Which material is a poor conductor (insulator) of heat?",o:["Iron","Copper","Aluminium","Wood"],a:3},
+{q:"Why do cooking pots have plastic handles?",o:["To make them look nice","Because plastic is a good conductor","Because plastic is a poor conductor, so our hands don't get burnt","Because plastic is heavy"],a:2},
+{q:"When an object is heated, its particles...",o:["Stop moving","Move slower","Move faster","Disappear"],a:2},
+{q:"What is the difference between heat and temperature?",o:["They are the same","Heat is energy moving, temperature is how hot or cold something is","Heat is measured in kg, temperature in metres","Temperature is energy, heat is coldness"],a:1},
+];
+let answers=Array(40).fill(null), current=0, timeLeft=60*60, timerInt;
+
+function startTest(){
+  let n=document.getElementById('nama').value.trim();
+  let k=document.getElementById('kelas').value.trim();
+  if(!n||!k){alert("Please fill Name and Class first!");return;}
+  document.getElementById('loginCard').style.display='none';
+  document.getElementById('testArea').style.display='block';
+  document.getElementById('studentInfo').innerText="👤 "+n+" | Class: "+k;
+  buildNav(); renderQ();
+  timerInt=setInterval(()=>{
+    timeLeft--; let m=Math.floor(timeLeft/60), s=timeLeft%60;
+    document.getElementById('timer').innerText=m+":"+(s<10?"0":"")+s;
+    if(timeLeft<=0){clearInterval(timerInt); alert("Time is up! Auto Submit."); submitTest();}
+  },1000);
+}
+function buildNav(){
+  let nav=document.getElementById('qNav'); nav.innerHTML="";
+  questions.forEach((_,i)=>{
+    let b=document.createElement('button'); b.className='qbtn'; b.innerText=i+1;
+    b.onclick=()=>{current=i; renderQ();}; nav.appendChild(b);
+  });
+}
+function renderQ(){
+  let box=document.getElementById('questionBox');
+  let q=questions[current];
+  let html=`<b>Question ${current+1} of 40</b><h3 style="margin:10px 0">${q.q}</h3>`;
+  q.o.forEach((opt,i)=>{
+    let checked=answers[current]===i?"checked":"";
+    let sel=answers[current]===i?"selected":"";
+    html+=`<label class="opt ${sel}"><input type="radio" name="opt" ${checked} onclick="choose(${i})"> ${String.fromCharCode(65+i)}. ${opt}</label>`;
+  });
+  box.innerHTML=html;
+  document.querySelectorAll('.qbtn').forEach((b,i)=>{
+    b.classList.toggle('done', answers[i]!==null);
+    b.classList.toggle('active', i===current);
+  });
+}
+function choose(i){ answers[current]=i; renderQ(); }
+function move(d){ current=Math.max(0,Math.min(39,current+d)); renderQ(); window.scrollTo(0,0); }
+
+function submitTest(){
+  clearInterval(timerInt);
+  let score=0; let review="";
+  questions.forEach((q,i)=>{
+    let user=answers[i]; let isCorrect=user===q.a;
+    if(isCorrect) score++;
+    let letters=["A","B","C","D"];
+    review+=`<b>${i+1}. ${q.q}</b><br>Your answer: ${user===null?"- Not answered -":letters[user]+". "+q.o[user]} ${isCorrect?"✅":"❌"}<br>Correct: ${letters[q.a]}. ${q.o[q.a]}<br><br>`;
+  });
+  let percent=Math.round(score/40*100);
+  document.getElementById('testArea').style.display='none';
+  document.getElementById('result').style.display='block';
+  document.getElementById('score').innerText=score+"/40 ("+percent+"%)";
+  document.getElementById('resultName').innerText=document.getElementById('studentInfo').innerText;
+  document.getElementById('grade').innerText= percent>=90?"Grade: A - Excellent! 🌟":percent>=75?"Grade: B - Good! 👍":percent>=60?"Grade: C - Keep Trying! 💪":"Grade: D - Let's Study More! 📚";
+  document.getElementById('review').innerHTML=review;
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
